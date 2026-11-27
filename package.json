@@ -1,0 +1,31 @@
+{
+  "name": "expense-approval-queue-api",
+  "version": "1.0.0",
+  "description": "Express + PostgreSQL backend for the Expense Approval Queue app",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "db:setup": "tsx scripts/setupDb.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": ["expense", "approval", "express", "postgres"],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

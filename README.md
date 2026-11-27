@@ -1,0 +1,116 @@
+# Expense Approval Queue API
+
+Express + PostgreSQL backend for the Expense Approval Queue app.
+
+Companion frontend: [expense-approval-queue](https://github.com/WanCodes/expense-approval-queue)
+
+## Features
+
+- CRUD endpoints for expenses
+- Approve / reject shortcuts
+- Filter by status
+- Search by employee name or merchant
+- Seed data for local development
+
+## Tech stack
+
+- Node.js + Express + TypeScript
+- PostgreSQL (`pg`)
+- CORS enabled for the CRA frontend (`http://localhost:3000`)
+
+## Prerequisites
+
+- Node.js 18+
+- PostgreSQL 16+ (Homebrew is fine on macOS)
+
+## Setup
+
+```bash
+# Start Postgres (Homebrew)
+brew services start postgresql@16
+
+# Create the database once
+createdb expense_approval_queue
+
+# Install dependencies
+npm install
+
+# Copy env and apply schema + seed data
+cp .env.example .env
+npm run db:setup
+```
+
+## Run
+
+```bash
+# Development (auto-reload)
+npm run dev
+
+# Production build
+npm run build
+npm start
+```
+
+API base URL: [http://localhost:4001](http://localhost:4001)
+
+## Scripts
+
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start with `tsx watch` |
+| `npm run build` | Compile TypeScript to `dist/` |
+| `npm start` | Run compiled server |
+| `npm run db:setup` | Apply schema + seed data |
+| `npm run typecheck` | TypeScript check without emit |
+
+## Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/health` | Health check |
+| `GET` | `/api/expenses` | List expenses (`?status=…`, `?search=…`) |
+| `GET` | `/api/expenses/:id` | Get one expense |
+| `POST` | `/api/expenses` | Create expense |
+| `PATCH` | `/api/expenses/:id` | Update fields |
+| `PATCH` | `/api/expenses/:id/approve` | Set status to `approved` |
+| `PATCH` | `/api/expenses/:id/reject` | Set status to `rejected` |
+
+### List query params
+
+| Param | Description |
+|-------|-------------|
+| `status` | `pending`, `approved`, `rejected`, or `all` |
+| `search` | Case-insensitive match on `employee_name` or `merchant` |
+
+Examples:
+
+```bash
+curl 'http://localhost:4001/api/expenses?status=pending'
+curl 'http://localhost:4001/api/expenses?search=uber'
+curl 'http://localhost:4001/api/expenses?status=approved&search=jane'
+```
+
+### Example create body
+
+```json
+{
+  "amount": 19.5,
+  "employee_name": "Alex Rivera",
+  "merchant": "Uber",
+  "category": "Travel",
+  "date": "28-01-2026",
+  "status": "pending"
+}
+```
+
+Expense fields: `id`, `amount`, `employee_name`, `merchant`, `category`, `status`, `date`.
+
+Dates are accepted as `DD-MM-YYYY` or `YYYY-MM-DD`; responses always return `DD-MM-YYYY`.
+
+## Environment
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `PORT` | `4001` | HTTP port |
+| `DATABASE_URL` | `postgresql://localhost:5432/expense_approval_queue` | Postgres connection string |
+| `CORS_ORIGIN` | `http://localhost:3000` | Allowed frontend origin |
