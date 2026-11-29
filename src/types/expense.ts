@@ -43,3 +43,35 @@ export const EXPENSE_STATUSES: ExpenseStatus[] = [
 
 export const EXPENSE_SELECT_COLUMNS =
   "id, amount, employee_name, merchant, category, status, expense_date";
+
+export type ExpenseSortField =
+  | "employee_name"
+  | "amount"
+  | "merchant"
+  | "category"
+  | "date"
+  | "status";
+
+export type SortDirection = "asc" | "desc";
+
+export const EXPENSE_SORT_FIELDS: ExpenseSortField[] = [
+  "employee_name",
+  "amount",
+  "merchant",
+  "category",
+  "date",
+  "status",
+];
+
+export const DEFAULT_PAGE_SIZE = 10;
+export const MAX_PAGE_SIZE = 100;
+
+export interface PaginatedExpenses {
+  data: Expense[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+  sortBy: ExpenseSortField;
+  sortDir: SortDirection;
+}

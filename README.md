@@ -72,7 +72,7 @@ Husky runs `npm run precommit` on every git commit and blocks the commit if type
 | Method | Path | Description |
 |--------|------|-------------|
 | `GET` | `/health` | Health check |
-| `GET` | `/api/expenses` | List expenses (`?status=…`, `?search=…`) |
+| `GET` | `/api/expenses` | List expenses (filter + pagination + sort) |
 | `GET` | `/api/expenses/:id` | Get one expense |
 | `POST` | `/api/expenses` | Create expense |
 | `PATCH` | `/api/expenses/:id` | Update fields |
@@ -85,13 +85,31 @@ Husky runs `npm run precommit` on every git commit and blocks the commit if type
 |-------|-------------|
 | `status` | `pending`, `approved`, `rejected`, or `all` |
 | `search` | Case-insensitive match on `employee_name` or `merchant` |
+| `page` | 1-based page number (default `1`) |
+| `pageSize` | Page size (default `10`, max `100`) |
+| `sortBy` | `employee_name`, `amount`, `merchant`, `category`, `date`, or `status` (default `date`) |
+| `sortDir` | `asc` or `desc` (default `desc`) |
+
+Response shape:
+
+```json
+{
+  "data": [],
+  "page": 1,
+  "pageSize": 10,
+  "total": 120,
+  "totalPages": 12,
+  "sortBy": "date",
+  "sortDir": "desc"
+}
+```
 
 Examples:
 
 ```bash
-curl 'http://localhost:4001/api/expenses?status=pending'
-curl 'http://localhost:4001/api/expenses?search=uber'
-curl 'http://localhost:4001/api/expenses?status=approved&search=jane'
+curl 'http://localhost:4001/api/expenses?page=2&pageSize=25'
+curl 'http://localhost:4001/api/expenses?status=pending&sortBy=amount&sortDir=asc'
+curl 'http://localhost:4001/api/expenses?search=uber&page=1'
 ```
 
 ### Example create body
