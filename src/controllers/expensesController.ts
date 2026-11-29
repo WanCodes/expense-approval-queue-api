@@ -10,30 +10,7 @@ import {
   EXPENSE_STATUSES,
   UpdateExpenseInput,
 } from "../types/expense";
-
-function formatDate(value: Date | string): string {
-  const date = value instanceof Date ? value : new Date(value);
-  const day = String(date.getUTCDate()).padStart(2, "0");
-  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
-  const year = date.getUTCFullYear();
-  return `${day}-${month}-${year}`;
-}
-
-function parseDisplayDate(date: string): string {
-  // Accepts DD-MM-YYYY (frontend) or YYYY-MM-DD
-  const displayMatch = /^(\d{2})-(\d{2})-(\d{4})$/.exec(date);
-  if (displayMatch) {
-    const [, day, month, year] = displayMatch;
-    return `${year}-${month}-${day}`;
-  }
-
-  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
-  if (isoMatch) {
-    return date;
-  }
-
-  throw new HttpError(400, "date must be DD-MM-YYYY or YYYY-MM-DD");
-}
+import { parseIsoTimestamp, toIsoTimestamp } from "../utils/timestamps";
 
 function mapExpense(row: QueryResultRow): Expense {
   return {
@@ -43,7 +20,7 @@ function mapExpense(row: QueryResultRow): Expense {
     merchant: row.merchant,
     category: row.category,
     status: row.status,
-    date: formatDate(row.expense_date),
+    date: toIsoTimestamp(row.expense_date),
   };
 }
 
@@ -103,7 +80,7 @@ function parseCreateBody(body: unknown): CreateExpenseInput {
     merchant: requireNonEmptyString(merchant, "merchant"),
     category: requireNonEmptyString(category, "category"),
     status: status ?? "pending",
-    date: parseDisplayDate(date),
+    date: parseIsoTimestamp(date),
   };
 }
 
@@ -152,7 +129,7 @@ function parseUpdateBody(body: unknown): UpdateExpenseInput {
     if (typeof date !== "string" || date.trim() === "") {
       throw new HttpError(400, "date must be a non-empty string");
     }
-    update.date = parseDisplayDate(date);
+    update.date = parseIsoTimestamp(date);
   }
 
   if (Object.keys(update).length === 0) {

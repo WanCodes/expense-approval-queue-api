@@ -102,14 +102,14 @@ curl 'http://localhost:4001/api/expenses?status=approved&search=jane'
   "employee_name": "Alex Rivera",
   "merchant": "Uber",
   "category": "Travel",
-  "date": "28-01-2026",
+  "date": "2026-01-28T09:15:00Z",
   "status": "pending"
 }
 ```
 
 Expense fields: `id`, `amount`, `employee_name`, `merchant`, `category`, `status`, `date`.
 
-Dates are accepted as `DD-MM-YYYY` or `YYYY-MM-DD`; responses always return `DD-MM-YYYY`.
+`amount` is in British pounds (GBP). `date` is stored as `TIMESTAMPTZ` and exchanged as an ISO 8601 UTC timestamp (e.g. `2026-01-28T09:15:00.000Z`).
 
 ## Environment
 
