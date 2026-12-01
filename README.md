@@ -133,9 +133,15 @@ curl 'http://localhost:4001/api/expenses?search=uber&page=1'
 }
 ```
 
-Expense fields: `id`, `amount`, `employee_name`, `merchant`, `category`, `status`, `date`.
+## API contract
 
-`amount` is in British pounds (GBP). `date` is stored as `TIMESTAMPTZ` and exchanged as an ISO 8601 UTC timestamp (e.g. `2026-01-28T09:15:00.000Z`).
+- **Resources:** create / read / update only. There is **no** `DELETE /api/expenses/:id`.
+- **Expense fields:** `id`, `amount`, `employee_name`, `merchant`, `category`, `status`, `date`.
+- **Money:** `amount` is a JSON **number** in British pounds (GBP), stored as `NUMERIC(12, 2)`. Values are non-negative and limited to two decimal places. String/minor-unit encodings are intentionally not used so the companion CRA client can keep using JS numbers.
+- **Timestamps:** `date` is stored as `TIMESTAMPTZ` and exchanged as an ISO 8601 UTC string (e.g. `2026-01-28T09:15:00.000Z`).
+- **Approve / reject:** only `pending` expenses can transition; already decided rows return `409` with `{ "error": "Expense is already <status>" }`.
+- **Errors:** failed requests return `{ "error": "<message>" }` with `400`, `404`, `409`, `429`, or `500` as appropriate.
+- **Correlation:** responses include `x-request-id` (echoed from the request when provided).
 
 ## Environment
 
