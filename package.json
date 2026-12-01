@@ -7,7 +7,11 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
+    "db:migrate": "tsx scripts/migrateDb.ts",
+    "db:seed": "tsx scripts/seedDb.ts",
     "db:setup": "tsx scripts/setupDb.ts",
+    "test": "NODE_ENV=test vitest run",
+    "test:watch": "NODE_ENV=test vitest",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit",
     "precommit": "npm run lint",
@@ -33,8 +37,11 @@
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
+    "@types/supertest": "^6.0.3",
     "husky": "^9.1.7",
+    "supertest": "^7.1.4",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^3.2.4"
   }
 }

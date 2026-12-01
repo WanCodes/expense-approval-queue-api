@@ -408,13 +408,25 @@ export function setExpenseStatus(status: ExpenseStatus) {
       const result = await pool.query(
         `UPDATE expenses
          SET status = $1, updated_at = NOW()
-         WHERE id = $2
+         WHERE id = $2 AND status = 'pending'
          RETURNING ${EXPENSE_SELECT_COLUMNS}`,
         [status, id]
       );
 
       if (result.rowCount === 0) {
-        throw new HttpError(404, "Expense not found");
+        const existing = await pool.query<{ status: ExpenseStatus }>(
+          `SELECT status FROM expenses WHERE id = $1`,
+          [id]
+        );
+
+        if (existing.rowCount === 0) {
+          throw new HttpError(404, "Expense not found");
+        }
+
+        throw new HttpError(
+          409,
+          `Expense is already ${existing.rows[0].status}`
+        );
       }
 
       res.json(mapExpense(result.rows[0]));

@@ -6,8 +6,8 @@ Companion frontend: [expense-approval-queue](https://github.com/WanCodes/expense
 
 ## Features
 
-- CRUD endpoints for expenses
-- Approve / reject shortcuts
+- Create / read / update endpoints for expenses
+- Approve / reject shortcuts (pending expenses only)
 - Filter by status
 - Search by employee name or merchant
 - Seed data for local development
@@ -35,10 +35,12 @@ createdb expense_approval_queue
 # Install dependencies
 npm install
 
-# Copy env and apply schema + seed data
+# Copy env, apply schema, then seed (seed truncates expenses)
 cp .env.example .env
 npm run db:setup
 ```
+
+`db:setup` runs migrate + seed. Prefer `npm run db:migrate` when you only need schema changes. Seed/setup refuse to truncate outside `development`/`test` unless you pass `--force` or set `ALLOW_DB_RESET=true`.
 
 ## Run
 
@@ -60,7 +62,10 @@ API base URL: [http://localhost:4001](http://localhost:4001)
 | `npm run dev` | Start with `tsx watch` |
 | `npm run build` | Compile TypeScript to `dist/` |
 | `npm start` | Run compiled server |
-| `npm run db:setup` | Apply schema + seed data |
+| `npm run db:migrate` | Apply schema only |
+| `npm run db:seed` | Truncate + seed expenses (dev/test, or `--force`) |
+| `npm run db:setup` | Migrate + seed |
+| `npm test` | Run API integration tests (resets `expenses`) |
 | `npm run typecheck` | TypeScript check without emit |
 | `npm run lint` | Same as typecheck (pre-commit gate) |
 | `npm run precommit` | Lint/typecheck (used by Husky) |
@@ -76,8 +81,8 @@ Husky runs `npm run precommit` on every git commit and blocks the commit if type
 | `GET` | `/api/expenses/:id` | Get one expense |
 | `POST` | `/api/expenses` | Create expense |
 | `PATCH` | `/api/expenses/:id` | Update fields |
-| `PATCH` | `/api/expenses/:id/approve` | Set status to `approved` |
-| `PATCH` | `/api/expenses/:id/reject` | Set status to `rejected` |
+| `PATCH` | `/api/expenses/:id/approve` | Approve a **pending** expense (`409` if already decided) |
+| `PATCH` | `/api/expenses/:id/reject` | Reject a **pending** expense (`409` if already decided) |
 
 ### List query params
 
@@ -136,3 +141,4 @@ Expense fields: `id`, `amount`, `employee_name`, `merchant`, `category`, `status
 | `PORT` | `4001` | HTTP port |
 | `DATABASE_URL` | `postgresql://localhost:5432/expense_approval_queue` | Postgres connection string |
 | `CORS_ORIGIN` | `http://localhost:3000` | Allowed frontend origin |
+| `ALLOW_DB_RESET` | unset | Set `true` to allow seed truncate outside development/test |
