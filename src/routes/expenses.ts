@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { RequestHandler, Router } from "express";
 import {
   createExpense,
   getExpense,
@@ -7,13 +7,15 @@ import {
   updateExpense,
 } from "../controllers/expensesController";
 
-const router = Router();
+export default function expensesRouter(mutationLimiter: RequestHandler): Router {
+  const router = Router();
 
-router.get("/", listExpenses);
-router.get("/:id", getExpense);
-router.post("/", createExpense);
-router.patch("/:id", updateExpense);
-router.patch("/:id/approve", setExpenseStatus("approved"));
-router.patch("/:id/reject", setExpenseStatus("rejected"));
+  router.get("/", listExpenses);
+  router.get("/:id", getExpense);
+  router.post("/", mutationLimiter, createExpense);
+  router.patch("/:id", mutationLimiter, updateExpense);
+  router.patch("/:id/approve", mutationLimiter, setExpenseStatus("approved"));
+  router.patch("/:id/reject", mutationLimiter, setExpenseStatus("rejected"));
 
-export default router;
+  return router;
+}
