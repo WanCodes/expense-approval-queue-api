@@ -69,10 +69,10 @@ API base URL: [http://localhost:4001](http://localhost:4001)
 | `npm run db:setup` | Migrate + seed |
 | `npm test` | Run API integration tests (resets `expenses`) |
 | `npm run typecheck` | TypeScript check without emit |
-| `npm run lint` | Same as typecheck (pre-commit gate) |
+| `npm run lint` | ESLint + TypeScript check (pre-commit gate) |
 | `npm run precommit` | Lint/typecheck (used by Husky) |
 
-Husky runs `npm run precommit` on every git commit and blocks the commit if typechecking fails.
+Husky runs `npm run precommit` on every git commit and blocks the commit if ESLint or typechecking fails.
 
 ## Endpoints
 
