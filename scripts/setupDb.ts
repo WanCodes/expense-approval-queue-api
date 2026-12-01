@@ -1,6 +1,6 @@
 import dotenv from "dotenv";
 import { Client } from "pg";
-import { migrateDb } from "./migrateDb";
+import { runMigrations } from "./migrateDb";
 import { seedDb } from "./seedDb";
 
 dotenv.config();
@@ -10,13 +10,13 @@ async function run(): Promise<void> {
     process.env.DATABASE_URL ??
     "postgresql://localhost:5432/expense_approval_queue";
 
+  console.log("Running migrations...");
+  runMigrations();
+
   const client = new Client({ connectionString });
   await client.connect();
 
   try {
-    console.log("Applying schema...");
-    await migrateDb(client);
-
     console.log("Seeding expenses...");
     const total = await seedDb(client);
     console.log(`Done. expenses rows: ${total}`);

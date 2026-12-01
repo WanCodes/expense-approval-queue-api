@@ -40,7 +40,7 @@ cp .env.example .env
 npm run db:setup
 ```
 
-`db:setup` runs migrate + seed. Prefer `npm run db:migrate` when you only need schema changes. Seed/setup refuse to truncate outside `development`/`test` unless you pass `--force` or set `ALLOW_DB_RESET=true`.
+`db:setup` runs versioned migrations (`node-pg-migrate`) + seed. Prefer `npm run db:migrate` when you only need schema changes. `db/schema.sql` is a readable snapshot of the desired schema; new changes belong in `migrations/`. Seed/setup refuse to truncate outside `development`/`test` unless you pass `--force` or set `ALLOW_DB_RESET=true`.
 
 ## Run
 
@@ -62,7 +62,9 @@ API base URL: [http://localhost:4001](http://localhost:4001)
 | `npm run dev` | Start with `tsx watch` |
 | `npm run build` | Compile TypeScript to `dist/` |
 | `npm start` | Run compiled server |
-| `npm run db:migrate` | Apply schema only |
+| `npm run db:migrate` | Apply pending SQL migrations |
+| `npm run db:migrate:down` | Roll back the latest migration |
+| `npm run db:migrate:create` | Create a new migration file |
 | `npm run db:seed` | Truncate + seed expenses (dev/test, or `--force`) |
 | `npm run db:setup` | Migrate + seed |
 | `npm test` | Run API integration tests (resets `expenses`) |

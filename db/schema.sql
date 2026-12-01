@@ -1,3 +1,6 @@
+-- Snapshot of the current desired schema (for reference / test bootstrap).
+-- Apply versioned migrations with: npm run db:migrate
+
 CREATE TABLE IF NOT EXISTS expenses (
   id SERIAL PRIMARY KEY,
   -- Amounts are stored in British pounds (GBP).
@@ -12,17 +15,6 @@ CREATE TABLE IF NOT EXISTS expenses (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
-ALTER TABLE expenses
-  ADD COLUMN IF NOT EXISTS merchant VARCHAR(255) NOT NULL DEFAULT '';
-
-ALTER TABLE expenses
-  ADD COLUMN IF NOT EXISTS category VARCHAR(100) NOT NULL DEFAULT '';
-
--- Migrate legacy DATE columns to TIMESTAMPTZ (midnight UTC for date-only values).
-ALTER TABLE expenses
-  ALTER COLUMN expense_date TYPE TIMESTAMPTZ
-  USING expense_date::timestamptz;
 
 CREATE INDEX IF NOT EXISTS idx_expenses_status ON expenses (status);
 CREATE INDEX IF NOT EXISTS idx_expenses_expense_date ON expenses (expense_date DESC);

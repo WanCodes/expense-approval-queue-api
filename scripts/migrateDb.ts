@@ -1,36 +1,33 @@
-import fs from "fs";
+import { spawnSync } from "child_process";
 import path from "path";
 import dotenv from "dotenv";
-import { Client } from "pg";
 
 dotenv.config();
 
-export async function migrateDb(client: Client): Promise<void> {
-  const schemaPath = path.join(__dirname, "..", "db", "schema.sql");
-  const schemaSql = fs.readFileSync(schemaPath, "utf8");
-  await client.query(schemaSql);
-}
+export function runMigrations(): void {
+  const result = spawnSync(
+    "npx",
+    ["node-pg-migrate", "up", "--config-file", "migrate.config.js"],
+    {
+      cwd: path.join(__dirname, ".."),
+      stdio: "inherit",
+      env: process.env,
+      shell: process.platform === "win32",
+    }
+  );
 
-async function run(): Promise<void> {
-  const connectionString =
-    process.env.DATABASE_URL ??
-    "postgresql://localhost:5432/expense_approval_queue";
-
-  const client = new Client({ connectionString });
-  await client.connect();
-
-  try {
-    console.log("Applying schema...");
-    await migrateDb(client);
-    console.log("Schema applied.");
-  } finally {
-    await client.end();
+  if (result.status !== 0) {
+    throw new Error("node-pg-migrate up failed");
   }
 }
 
 if (require.main === module) {
-  run().catch((err) => {
+  try {
+    console.log("Running migrations...");
+    runMigrations();
+    console.log("Migrations complete.");
+  } catch (err) {
     console.error("Database migrate failed:", err);
     process.exit(1);
-  });
+  }
 }
