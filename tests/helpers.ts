@@ -5,6 +5,7 @@ import { pool } from "../src/config/db";
 export async function resetExpensesFixtures(): Promise<void> {
   const schemaPath = path.join(__dirname, "..", "db", "schema.sql");
   const schemaSql = fs.readFileSync(schemaPath, "utf8");
+  await pool.query("CREATE EXTENSION IF NOT EXISTS pg_trgm");
   await pool.query(schemaSql);
   await pool.query("TRUNCATE expenses RESTART IDENTITY");
 
