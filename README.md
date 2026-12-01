@@ -92,7 +92,7 @@ Husky runs `npm run precommit` on every git commit and blocks the commit if type
 | Param | Description |
 |-------|-------------|
 | `status` | `pending`, `approved`, `rejected`, or `all` |
-| `search` | Case-insensitive match on `employee_name` or `merchant` |
+| `search` | Case-insensitive substring match on `employee_name` or `merchant` (backed by `pg_trgm` GIN indexes) |
 | `page` | 1-based page number (default `1`) |
 | `pageSize` | Page size (default `10`, max `100`) |
 | `sortBy` | `employee_name`, `amount`, `merchant`, `category`, `date`, or `status` (default `date`) |

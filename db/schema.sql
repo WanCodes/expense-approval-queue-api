@@ -20,3 +20,9 @@ CREATE INDEX IF NOT EXISTS idx_expenses_status ON expenses (status);
 CREATE INDEX IF NOT EXISTS idx_expenses_expense_date ON expenses (expense_date DESC);
 CREATE INDEX IF NOT EXISTS idx_expenses_employee_name ON expenses (employee_name);
 CREATE INDEX IF NOT EXISTS idx_expenses_merchant ON expenses (merchant);
+
+-- Requires the pg_trgm extension (created by migrations).
+CREATE INDEX IF NOT EXISTS idx_expenses_employee_name_trgm
+  ON expenses USING GIN (employee_name gin_trgm_ops);
+CREATE INDEX IF NOT EXISTS idx_expenses_merchant_trgm
+  ON expenses USING GIN (merchant gin_trgm_ops);
