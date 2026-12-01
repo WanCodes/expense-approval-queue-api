@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from "express";
+import { logger } from "../config/logger";
 
 export class HttpError extends Error {
   statusCode: number;
@@ -11,7 +12,7 @@ export class HttpError extends Error {
 
 export function errorHandler(
   err: unknown,
-  _req: Request,
+  req: Request,
   res: Response,
   _next: NextFunction
 ): void {
@@ -20,6 +21,14 @@ export function errorHandler(
     return;
   }
 
-  console.error(err);
+  logger.error(
+    {
+      err,
+      requestId: req.id,
+      method: req.method,
+      url: req.url,
+    },
+    "Unhandled error"
+  );
   res.status(500).json({ error: "Internal server error" });
 }

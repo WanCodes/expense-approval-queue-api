@@ -4,6 +4,7 @@ import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 import { pool } from "./config/db";
 import { errorHandler } from "./middleware/errorHandler";
+import { requestLogger } from "./middleware/requestLogger";
 import expensesRouter from "./routes/expenses";
 
 const app = express();
@@ -16,6 +17,7 @@ app.use(
   })
 );
 app.use(express.json({ limit: jsonBodyLimit }));
+app.use(requestLogger);
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });

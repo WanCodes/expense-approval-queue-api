@@ -146,4 +146,7 @@ Expense fields: `id`, `amount`, `employee_name`, `merchant`, `category`, `status
 | `CORS_ORIGIN` | `http://localhost:3000` | Allowed frontend origin |
 | `JSON_BODY_LIMIT` | `100kb` | Max JSON request body size |
 | `MUTATION_RATE_LIMIT` | `100` | Max write requests per IP per 15 minutes |
+| `LOG_LEVEL` | `info` (`silent` in test) | Pino log level |
 | `ALLOW_DB_RESET` | unset | Set `true` to allow seed truncate outside development/test |
+
+HTTP responses include an `x-request-id` header (accepted from the client when provided).

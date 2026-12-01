@@ -27,6 +27,15 @@ describe("expenses API", () => {
       expect(response.status).toBe(200);
       expect(response.body).toEqual({ status: "ok" });
     });
+
+    it("echoes or assigns an x-request-id", async () => {
+      const response = await request(app)
+        .get("/health")
+        .set("x-request-id", "test-request-123");
+
+      expect(response.status).toBe(200);
+      expect(response.headers["x-request-id"]).toBe("test-request-123");
+    });
   });
 
   describe("GET /ready", () => {
