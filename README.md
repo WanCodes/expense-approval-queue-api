@@ -78,7 +78,8 @@ Husky runs `npm run precommit` on every git commit and blocks the commit if type
 
 | Method | Path | Description |
 |--------|------|-------------|
-| `GET` | `/health` | Health check |
+| `GET` | `/health` | Liveness check (process up) |
+| `GET` | `/ready` | Readiness check (database reachable) |
 | `GET` | `/api/expenses` | List expenses (filter + pagination + sort) |
 | `GET` | `/api/expenses/:id` | Get one expense |
 | `POST` | `/api/expenses` | Create expense |

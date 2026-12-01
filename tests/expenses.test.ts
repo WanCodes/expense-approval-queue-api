@@ -29,6 +29,15 @@ describe("expenses API", () => {
     });
   });
 
+  describe("GET /ready", () => {
+    it("returns ready when the database responds", async () => {
+      const response = await request(app).get("/ready");
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({ status: "ready" });
+    });
+  });
+
   describe("GET /api/expenses", () => {
     it("returns paginated list with defaults", async () => {
       const response = await request(app).get("/api/expenses");
